@@ -12,6 +12,7 @@ let animationId;
 let loveMeter = document.getElementById('love-fill');
 const bgMusic = document.getElementById('bg-music');
 let audioContext;
+let lastTouchX = null;
 
 // DOM Elements
 const startScreen = document.getElementById('start-screen');
@@ -146,14 +147,33 @@ function handleInput(e) {
     if (!player) return;
     
     // Mouse / Touch
-    if (e.type === 'mousemove' || e.type === 'touchmove') {
-        const clientX = e.type === 'mousemove' ? e.clientX : e.touches[0].clientX;
-        player.x = clientX - player.w / 2;
+    if (e.type === 'mousemove') {
+        player.x = e.clientX - player.w / 2;
+    } else if (e.type === 'touchmove') {
+        e.preventDefault();
+        const clientX = e.touches[0].clientX;
+        if (lastTouchX === null) {
+            lastTouchX = clientX;
+            return;
+        }
+        const deltaX = clientX - lastTouchX;
+        player.x += deltaX;
+        lastTouchX = clientX;
     }
 }
 
 window.addEventListener('mousemove', handleInput);
 window.addEventListener('touchmove', handleInput, { passive: false });
+window.addEventListener('touchstart', (e) => {
+    if (!player) return;
+    lastTouchX = e.touches[0].clientX;
+}, { passive: true });
+window.addEventListener('touchend', () => {
+    lastTouchX = null;
+});
+window.addEventListener('touchcancel', () => {
+    lastTouchX = null;
+});
 
 // Game Functions
 function spawnHeart() {
