@@ -13,6 +13,7 @@ let loveMeter = document.getElementById('love-fill');
 const bgMusic = document.getElementById('bg-music');
 let audioContext;
 let lastTouchX = null;
+let isTouching = false;
 
 // DOM Elements
 const startScreen = document.getElementById('start-screen');
@@ -148,6 +149,7 @@ function handleInput(e) {
     
     // Mouse / Touch
     if (e.type === 'mousemove') {
+        if (isTouching) return;
         player.x = e.clientX - player.w / 2;
     } else if (e.type === 'touchmove') {
         e.preventDefault();
@@ -166,13 +168,16 @@ window.addEventListener('mousemove', handleInput);
 window.addEventListener('touchmove', handleInput, { passive: false });
 window.addEventListener('touchstart', (e) => {
     if (!player) return;
+    isTouching = true;
     lastTouchX = e.touches[0].clientX;
 }, { passive: true });
 window.addEventListener('touchend', () => {
     lastTouchX = null;
+    isTouching = false;
 });
 window.addEventListener('touchcancel', () => {
     lastTouchX = null;
+    isTouching = false;
 });
 
 // Game Functions
